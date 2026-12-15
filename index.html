@@ -4,243 +4,354 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شبكة أليانز الطبية — بحث</title>
-<meta name="description" content="بحث في شبكة أليانز الطبية: بالاسم أو التخصص أو المنطقة، مع فلترة بالمحافظة والتخصص ونوع مقدم الخدمة.">
+<meta name="description" content="ابحثي في شبكة أليانز الطبية بالاسم أو التخصص أو المنطقة، مع فلاتر للمحافظة والتخصص ونوع مقدم الخدمة.">
+<meta name="theme-color" content="#f6f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root {
-    --ink: #251f21;
-    --ink-2: #585254;
-    --hairline: #eae9ea;
-    --teal: #73a89a;
-    --sand: #f4efec;
-    --page: #ffffff;
+    --bg: #f6f2ee;
+    --surface: #ffffff;
+    --ink: #1b1714;
+    --ink-2: #6d645d;
+    --ink-3: #9b918a;
+    --line: #e9e2db;
+    --brand: #0e6b5b;
+    --brand-soft: #e6f0ed;
+    --chip: #f3eee9;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(27, 23, 20, .04), 0 8px 24px -18px rgba(27, 23, 20, .25);
 }
 
 * { box-sizing: border-box; }
 
-html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-    background: var(--page);
+    margin: 0;
+    background: var(--bg);
     color: var(--ink);
-    font-family: "KMR Melange Grotesk", "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 24px;
-    -webkit-text-size-adjust: 100%;
+    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', 'Noto Naskh Arabic', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
 }
 
-.wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 24px;
-}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 64px; }
 
-@media (min-width: 768px) {
-    .wrap { padding: 36px; }
-}
+@media (min-width: 768px) { .wrap { padding: 0 28px 80px; } }
+
+/* hero */
+.hero { padding: 28px 0 20px; }
+
+@media (min-width: 768px) { .hero { padding: 44px 0 24px; } }
+
+.hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 
 h1 {
-    font-size: 28px;
-    line-height: 36px;
-    font-weight: 400;
-    letter-spacing: -0.025em;
     margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
-@media (min-width: 768px) {
-    h1 { font-size: 36px; line-height: 44px; }
+@media (min-width: 768px) { h1 { font-size: 32px; } }
+
+.hero p { margin: 8px 0 0; color: var(--ink-2); max-width: 46ch; font-size: 15px; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
 }
 
-.head { border-bottom: 1px solid var(--hairline); padding-bottom: 24px; }
+.stat b { color: var(--ink); font-weight: 600; }
 
-.fact { margin: 8px 0 0; color: var(--teal); font-weight: 600; }
+.lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); flex: none; }
 
-.intro { margin: 16px 0 0; max-width: 62ch; }
+.lang button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 32px;
+}
 
-.label { margin: 0; font-size: 12px; line-height: 20px; color: var(--ink-2); }
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
-.lang { display: flex; gap: 8px; margin-top: 16px; }
+/* sticky search */
+.searchbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 12px 0 10px;
+    background: rgba(246, 242, 238, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+}
 
-.controls { padding: 24px 0; border-bottom: 1px solid var(--hairline); }
+.searchwrap { position: relative; }
 
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.searchwrap svg { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 
-.lbl { font-size: 12px; line-height: 20px; color: var(--ink-2); }
-
-#q, .sel {
+#q {
     width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid var(--hairline);
-    border-radius: 4px;
-    background: var(--page);
+    height: 52px;
+    padding: 0 44px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    box-shadow: var(--shadow);
+}
+
+#q::placeholder { color: var(--ink-3); }
+
+#q:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+.clear {
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--chip);
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+}
+
+.clear[data-show="true"] { display: block; }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.sel {
+    appearance: none;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding-block: 0;
+    padding-inline: 32px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    padding-block: 0;
+    padding-inline: 32px 14px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.selwrap {
+    position: relative;
+    display: flex;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+}
+
+.selchev {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    inset-inline-start: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--ink-2);
+}
+
+@media (min-width: 720px) {
+    .selwrap { flex: 1 1 0; }
+}
+
+.sel[data-active="true"] { border-color: var(--brand); background-color: var(--brand-soft); color: var(--brand); font-weight: 500; }
+
+.sel:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+/* results */
+.results { padding-top: 20px; }
+
+.resulthead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+
+.count { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+.count b { color: var(--ink); font-weight: 600; font-size: 17px; }
+
+.reset-link { border: 0; background: none; color: var(--brand); font: inherit; font-size: 13.5px; cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; display: none; }
+
+.reset-link[data-show="true"] { display: inline; }
+
+.list { display: grid; gap: 12px; }
+
+@media (min-width: 900px) { .list { grid-template-columns: 1fr 1fr; gap: 16px; } }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px 18px;
+    box-shadow: var(--shadow);
+}
+
+.card-name { margin: 0; font-size: 16.5px; line-height: 1.45; font-weight: 600; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--chip);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+.tag-spec { background: var(--brand-soft); color: var(--brand); }
+
+.card-addr { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; }
+
+.card-place { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+
+.card-place svg { color: var(--ink-3); flex: none; }
+
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.act {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 11px;
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 13.5px;
+    text-decoration: none;
+    max-width: 100%;
+}
+
+.act span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.act svg { flex: none; color: var(--ink-2); }
+
+.act-call { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+
+.act-call svg { color: var(--brand); }
+
+.act:hover { filter: brightness(.97); }
+
+.act-extra {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 4px;
+    color: var(--brand);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+
+.more-row { display: flex; justify-content: center; margin-top: 24px; }
+
+.btn-more {
+    min-height: 46px;
+    padding: 0 26px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
     color: var(--ink);
     font: inherit;
     font-size: 14px;
-}
-
-#q { margin-top: 8px; font-size: 16px; }
-
-#q:focus-visible, .sel:focus-visible, .btn:focus-visible {
-    outline: 2px solid var(--teal);
-    outline-offset: 1px;
-}
-
-.filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin-top: 16px;
-}
-
-@media (min-width: 380px) {
-    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (min-width: 900px) {
-    .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-.btn {
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--ink);
-    border-radius: 4px;
-    background: var(--ink);
-    color: var(--page);
-    font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
+    box-shadow: var(--shadow);
 }
 
-.btn.ghost { background: transparent; color: var(--ink); border-color: var(--hairline); }
+.btn-more:hover { border-color: var(--ink-3); }
 
-.btn.ghost[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--page); }
+.empty { text-align: center; padding: 48px 16px; color: var(--ink-2); }
 
-.btn.small { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 400; }
+.empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
 
-#reset { margin-top: 16px; }
-
-.results { padding: 24px 0 0; }
-
-.count { margin: 4px 0 0; font-size: 21px; line-height: 28px; font-weight: 600; }
-
-.empty { margin: 16px 0 0; color: var(--ink-2); }
-
-.list { margin-top: 8px; }
-
-.card { padding: 16px 0; border-top: 1px solid var(--hairline); }
-
-.card:first-child { border-top: 0; }
-
-.name { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
-
-.sub { margin: 0; color: var(--ink-2); }
-
-.addr { margin: 8px 0 0; }
-
-.place { margin: 2px 0 0; color: var(--ink-2); }
-
-.contact { margin: 8px 0 0; overflow-wrap: anywhere; }
-
-.tag { color: var(--ink-2); }
-
-.tag::after { content: ':'; }
-
-.contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; unicode-bidi: isolate; white-space: nowrap; }
-
-.plain { unicode-bidi: isolate; display: inline; }
-
-.missing { color: var(--ink-2); }
-
-.more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
-
-.shown { color: var(--ink-2); }
-
-.source { padding: 32px 0 0; }
-
-.callout {
-    margin-top: 8px;
-    padding: 16px;
-    background: var(--sand);
-    border-radius: 4px;
-}
-
-.callout-title { margin: 0 0 4px; font-weight: 600; }
-
-.callout p { margin: 0; }
-
-.callout p + p { margin-top: 4px; }
-
-.closing {
-    margin-top: 32px;
-    padding-top: 16px;
-    border-top: 1px solid var(--hairline);
-    color: var(--ink-2);
-    font-size: 12px;
-    line-height: 20px;
-}
-
-.loading { margin: 24px 0; color: var(--ink-2); }
+.footnote { margin: 40px 0 0; text-align: center; color: var(--ink-3); font-size: 12.5px; }
 
 </style>
 </head>
 <body>
-<main class="wrap">
-    <header class="head">
-        <h1 id="page-title">شبكة أليانز الطبية</h1>
-        <p class="fact" id="fact"></p>
-        <p class="intro" id="intro"></p>
-        <div class="lang" id="lang" role="group" aria-label="اللغة"></div>
+<div class="wrap">
+
+    <header class="hero">
+        <div class="hero-top">
+            <div>
+                <h1 id="page-title">شبكة أليانز الطبية</h1>
+                <p id="intro"></p>
+            </div>
+            <div class="lang" id="lang" role="group" aria-label="اللغة"></div>
+        </div>
+        <div class="stats" id="stats"></div>
     </header>
 
-    <section class="controls" aria-labelledby="controls-title">
-        <p class="label" id="controls-title"></p>
-        <label class="field">
-            <span class="lbl" id="lbl-search"></span>
-            <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
-        </label>
-        <div class="filters">
-            <label class="field">
-                <span class="lbl" id="lbl-gov"></span>
-                <select id="gov" class="sel"></select>
-            </label>
-            <label class="field">
-                <span class="lbl" id="lbl-area"></span>
-                <select id="area" class="sel"></select>
-            </label>
-            <label class="field">
-                <span class="lbl" id="lbl-spec"></span>
-                <select id="spec" class="sel"></select>
-            </label>
-            <label class="field">
-                <span class="lbl" id="lbl-type"></span>
-                <select id="type" class="sel"></select>
-            </label>
+    <div class="searchbar">
+        <div class="searchwrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+            <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="بحث">
+            <button class="clear" id="clear" type="button" aria-label="مسح البحث">×</button>
         </div>
-        <button id="reset" class="btn ghost" type="button"></button>
-    </section>
+        <div class="filters">
+            <span class="selwrap"><svg class="selchev" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg><select id="gov" class="sel" aria-label="المحافظة"></select></span>
+            <span class="selwrap"><svg class="selchev" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg><select id="area" class="sel" aria-label="المنطقة أو المدينة"></select></span>
+            <span class="selwrap"><svg class="selchev" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg><select id="spec" class="sel" aria-label="التخصص"></select></span>
+            <span class="selwrap"><svg class="selchev" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg><select id="type" class="sel" aria-label="نوع مقدم الخدمة"></select></span>
+        </div>
+    </div>
 
     <section class="results" aria-live="polite">
-        <p class="label" id="results-label"></p>
-        <p class="count" id="count"></p>
-        <p class="empty" id="empty" hidden></p>
+        <div class="resulthead">
+            <p class="count" id="count"></p>
+            <button class="reset-link" id="reset" type="button"></button>
+        </div>
+        <div id="empty" class="empty" hidden></div>
         <div id="list" class="list"></div>
-        <div class="more" id="more-wrap" hidden>
-            <button id="more" class="btn" type="button"></button>
-            <span class="shown" id="shown"></span>
+        <div class="more-row" id="more-row" hidden>
+            <button class="btn-more" id="more" type="button"></button>
         </div>
     </section>
 
-    <section class="source">
-        <p class="label" id="source-label"></p>
-        <div class="callout">
-            <p class="callout-title" id="source-title"></p>
-            <p id="source-body"></p>
-        </div>
-    </section>
-
-    <footer class="closing" id="closing"></footer>
-</main>
+    <p class="footnote" id="footnote"></p>
+</div>
 <script>
 (function () {
     'use strict';
@@ -248,6 +359,11 @@ h1 {
     var F = { name: 0, typeAr: 1, typeEn: 2, specAr: 3, specEn: 4, addrAr: 5, addrEn: 6, areaAr: 7, areaEn: 8, govAr: 9, govEn: 10, phone: 11, email: 12 };
     var DIACRITICS = /[\u064b-\u0652\u0670\u0640\u06d6-\u06ed]/g;
     var PAGE = 30;
+    var DATA_VERSION = '20261216b';
+
+    var ICON_PHONE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>';
+    var ICON_MAIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>';
+    var ICON_PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 
     function norm(value) {
         return value
@@ -265,13 +381,14 @@ h1 {
     var T = {
         ar: {
             title: 'شبكة أليانز الطبية',
-            fact: function (n) { return n + ' مقدم خدمة'; },
-            intro: 'كل مقدمي الخدمة اللي في ملف شبكة أليانز، في صفحة واحدة. دوّري بالاسم أو التخصص أو المنطقة أو العنوان، وفلتري بالمحافظة والتخصص ونوع مقدم الخدمة.',
-            controlsTitle: 'البحث والفلاتر',
-            search: 'دوّري بالاسم أو التخصص أو المنطقة أو العنوان',
-            placeholder: 'مثال: جلدية، المعادي، معمل، مستشفى',
+            docTitle: 'شبكة أليانز الطبية — بحث',
+            intro: 'ابحثي عن أي مقدم خدمة في شبكة أليانز بالاسم أو التخصص أو المنطقة.',
+            statProviders: 'مقدم خدمة',
+            statGovs: 'محافظة',
+            statAreas: 'منطقة',
+            placeholder: 'ابحثي بالاسم، التخصص، المنطقة، أو رقم التليفون',
             gov: 'المحافظة',
-            area: 'المنطقة أو المدينة',
+            area: 'المنطقة',
             spec: 'التخصص',
             type: 'نوع مقدم الخدمة',
             allGov: 'كل المحافظات',
@@ -279,30 +396,26 @@ h1 {
             allSpec: 'كل التخصصات',
             allType: 'كل الأنواع',
             reset: 'مسح الفلاتر',
-            results: 'النتائج',
-            of: function (n, total) { return n === total ? n + ' مقدم خدمة' : n + ' من ' + total + ' مقدم خدمة'; },
-            empty: 'مفيش نتائج مطابقة. جرّبي كلمة أوسع، أو امسحي الفلاتر.',
+            results: function (n, total) { return n === total ? '<b>' + n + '</b> مقدم خدمة' : '<b>' + n + '</b> من ' + total + ' مقدم خدمة'; },
+            emptyTitle: 'مفيش نتائج مطابقة',
+            emptyBody: 'جرّبي كلمة تانية، أو امسحي الفلاتر.',
             more: 'اعرضي المزيد',
-            shown: function (a, b) { return 'بتشوفي ' + a + ' من ' + b; },
-            sourceLabel: 'المصدر',
-            sourceTitle: 'البيانات من ملف شبكة أليانز',
-            sourceBody: 'البيانات دي من ملف شبكة أليانز اللي عندك، ملف Network sheet - Salma.xlsx، زي ما هو من غير أي تعديل. الملف مش بيتحدّث لوحده، فاتأكدي من أليانز أو من الفرع نفسه قبل ما تعتمدي على رقم أو عنوان.',
-            closing: 'البيانات زي ما هي في الملف. اتقرت يوم 16 ديسمبر 2026.',
+            footnote: 'البيانات من ملف شبكة أليانز — اتأكدي من أليانز قبل الاعتماد على أي رقم أو عنوان.',
             lang: 'اللغة',
-            phone: 'تليفون',
-            email: 'إيميل',
+            clear: 'مسح البحث',
             noEmail: 'مفيش إيميل في الملف',
             failed: 'الملف مش اتحمّل. جرّبي تحديث الصفحة.'
         },
         en: {
             title: 'Allianz Egypt medical network',
-            fact: function (n) { return n + ' providers'; },
-            intro: 'Every provider in your Allianz network sheet, in one page. Search by name, specialty, area or address, and filter by governorate, specialty and provider type.',
-            controlsTitle: 'Search and filters',
-            search: 'Search by name, specialty, area or address',
-            placeholder: 'For example: dermatology, Maadi, lab, hospital',
+            docTitle: 'Allianz Egypt medical network — search',
+            intro: 'Find any provider in the Allianz network by name, specialty or area.',
+            statProviders: 'providers',
+            statGovs: 'governorates',
+            statAreas: 'areas',
+            placeholder: 'Search by name, specialty, area or phone number',
             gov: 'Governorate',
-            area: 'Area or city',
+            area: 'Area',
             spec: 'Specialty',
             type: 'Provider type',
             allGov: 'All governorates',
@@ -310,18 +423,13 @@ h1 {
             allSpec: 'All specialties',
             allType: 'All types',
             reset: 'Clear filters',
-            results: 'Results',
-            of: function (n, total) { return n === total ? n + ' providers' : n + ' of ' + total + ' providers'; },
-            empty: 'No matches. Try a broader word, or clear the filters.',
+            results: function (n, total) { return n === total ? '<b>' + n + '</b> providers' : '<b>' + n + '</b> of ' + total + ' providers'; },
+            emptyTitle: 'No matches',
+            emptyBody: 'Try another word, or clear the filters.',
             more: 'Show more',
-            shown: function (a, b) { return 'Showing ' + a + ' of ' + b; },
-            sourceLabel: 'Source',
-            sourceTitle: 'The data comes from your Allianz network sheet',
-            sourceBody: 'This is the Allianz network sheet you sent, the file Network sheet - Salma.xlsx, exactly as it is, with nothing changed. The file does not update itself, so confirm with Allianz or with the provider before you rely on a number or an address.',
-            closing: 'The data is as it is in the sheet. Read on 16 December 2026.',
+            footnote: 'The data comes from your Allianz network sheet. Confirm with Allianz before you rely on a number or an address.',
             lang: 'Language',
-            phone: 'Phone',
-            email: 'Email',
+            clear: 'Clear search',
             noEmail: 'No email in the sheet',
             failed: 'The data did not load. Try reloading the page.'
         }
@@ -343,58 +451,56 @@ h1 {
         return o;
     }
 
-    function fillSelect(node, facets, allLabel, withCounts) {
+    function fillSelect(node, facets, allLabel, placeholder) {
         node.textContent = '';
         node.appendChild(option('', allLabel));
-        facets.forEach(function (facet) {
-            node.appendChild(option(facet.ar, label(facet) + (withCounts ? ' (' + facet.n + ')' : '')));
+        facets.forEach(function (facet) { node.appendChild(option(facet.ar, label(facet))); });
+        node.setAttribute('aria-label', placeholder);
+        node.title = placeholder;
+        node.setAttribute('data-active', 'false');
+    }
+
+    function markSelects() {
+        [['gov', state.gov], ['area', state.area], ['spec', state.spec], ['type', state.type]].forEach(function (pair) {
+            var node = el(pair[0]);
+            node.setAttribute('data-active', pair[1] ? 'true' : 'false');
+            node.value = pair[1];
         });
     }
 
     function fillAreaSelect() {
         var node = el('area');
         var list = DATA.areas.filter(function (a) { return !state.gov || a.gov === state.gov; });
-        fillSelect(node, list, T[state.lang].allArea, false);
+        fillSelect(node, list, T[state.lang].allArea, T[state.lang].area);
         node.value = state.area;
+        node.setAttribute('data-active', state.area ? 'true' : 'false');
     }
 
-    function contactLine(tagText, raw, kind, missingText) {
-        var p = document.createElement('p');
-        p.className = 'contact';
-        var tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = tagText;
-        p.appendChild(tag);
-        p.appendChild(document.createTextNode(' '));
-        if (!raw) {
-            var miss = document.createElement('span');
-            miss.className = 'missing';
-            miss.textContent = missingText;
-            p.appendChild(miss);
-            return p;
-        }
-        var plain = kind === 'phone' && !/[\u0600-\u06ffA-Za-z]/.test(raw);
-        var holder = p;
-        if (plain) {
-            holder = document.createElement('span');
-            holder.setAttribute('dir', 'ltr');
-            holder.className = 'plain';
-            p.appendChild(holder);
-        }
+    function extraPhone(raw, part) {
+        var a = document.createElement('a');
+        a.className = 'act-extra';
+        a.setAttribute('dir', 'ltr');
+        a.href = 'tel:' + part.replace(/\D/g, '');
+        a.textContent = part;
+        return a;
+    }
+
+    function digitsLinks(raw, kind) {
         var pattern = kind === 'phone' ? /(\d{5,})/g : /([^\s;,/]+@[^\s;,/]+\.[^\s;,/]+)/g;
-        var parts = raw.split(pattern);
-        parts.forEach(function (part, i) {
+        return raw.split(pattern).map(function (part, i) {
             if (i % 2 === 1) {
                 var a = document.createElement('a');
+                a.className = kind === 'phone' ? 'act act-call' : 'act';
                 a.setAttribute('dir', 'ltr');
                 a.href = kind === 'phone' ? 'tel:' + part.replace(/\D/g, '') : 'mailto:' + part;
-                a.textContent = part;
-                holder.appendChild(a);
-            } else if (part) {
-                holder.appendChild(document.createTextNode(part));
+                a.innerHTML = kind === 'phone' ? ICON_PHONE : ICON_MAIL;
+                var span = document.createElement('span');
+                span.textContent = part;
+                a.appendChild(span);
+                return a;
             }
-        });
-        return p;
+            return null;
+        }).filter(Boolean);
     }
 
     function card(row) {
@@ -403,27 +509,48 @@ h1 {
         article.className = 'card';
 
         var name = document.createElement('h3');
-        name.className = 'name';
+        name.className = 'card-name';
         name.textContent = row[F.name];
         article.appendChild(name);
 
-        var sub = document.createElement('p');
-        sub.className = 'sub';
-        sub.textContent = (state.lang === 'ar' ? row[F.specAr] : (row[F.specEn] || row[F.specAr])) + ' · ' + (state.lang === 'ar' ? row[F.typeAr] : (row[F.typeEn] || row[F.typeAr]));
-        article.appendChild(sub);
+        var tags = document.createElement('div');
+        tags.className = 'tags';
+        var spec = document.createElement('span');
+        spec.className = 'tag tag-spec';
+        spec.textContent = state.lang === 'ar' ? row[F.specAr] : (row[F.specEn] || row[F.specAr]);
+        var type = document.createElement('span');
+        type.className = 'tag';
+        type.textContent = state.lang === 'ar' ? row[F.typeAr] : (row[F.typeEn] || row[F.typeAr]);
+        tags.appendChild(spec);
+        tags.appendChild(type);
+        article.appendChild(tags);
 
         var addr = document.createElement('p');
-        addr.className = 'addr';
+        addr.className = 'card-addr';
         addr.textContent = state.lang === 'ar' ? row[F.addrAr] : (row[F.addrEn] || row[F.addrAr]);
         article.appendChild(addr);
 
         var place = document.createElement('p');
-        place.className = 'place';
-        place.textContent = (state.lang === 'ar' ? row[F.areaAr] : (row[F.areaEn] || row[F.areaAr])) + ' · ' + (state.lang === 'ar' ? row[F.govAr] : (row[F.govEn] || row[F.govAr]));
+        place.className = 'card-place';
+        place.innerHTML = ICON_PIN;
+        var placeText = document.createElement('span');
+        placeText.textContent = (state.lang === 'ar' ? row[F.areaAr] : (row[F.areaEn] || row[F.areaAr])) + ' · ' + (state.lang === 'ar' ? row[F.govAr] : (row[F.govEn] || row[F.govAr]));
+        place.appendChild(placeText);
         article.appendChild(place);
 
-        article.appendChild(contactLine(t.phone, row[F.phone], 'phone', ''));
-        article.appendChild(contactLine(t.email, row[F.email], 'email', t.noEmail));
+        var actions = document.createElement('div');
+        actions.className = 'card-actions';
+        var parts = row[F.phone].split(/(\d{5,})/g);
+        var numbers = [];
+        parts.forEach(function (part, i) { if (i % 2 === 1) numbers.push(part); });
+        if (numbers.length) {
+            actions.appendChild(digitsLinks(numbers[0], 'phone')[0]);
+            for (var n = 1; n < numbers.length; n++) actions.appendChild(extraPhone(row[F.phone], numbers[n]));
+        }
+        if (row[F.email]) {
+            digitsLinks(row[F.email], 'email').forEach(function (a) { actions.appendChild(a); });
+        }
+        article.appendChild(actions);
         return article;
     }
 
@@ -458,45 +585,44 @@ h1 {
         var t = T[state.lang];
         document.documentElement.lang = state.lang;
         document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-        document.title = t.title + ' — ' + (state.lang === 'ar' ? 'بحث' : 'search');
+        document.title = t.docTitle;
         el('page-title').textContent = t.title;
-        el('fact').textContent = t.fact(DATA.count);
         el('intro').textContent = t.intro;
-        el('controls-title').textContent = t.controlsTitle;
-        el('lbl-search').textContent = t.search;
         el('q').placeholder = t.placeholder;
-        el('lbl-gov').textContent = t.gov;
-        el('lbl-area').textContent = t.area;
-        el('lbl-spec').textContent = t.spec;
-        el('lbl-type').textContent = t.type;
+        el('q').setAttribute('aria-label', t.placeholder);
+        el('clear').setAttribute('aria-label', t.clear);
         el('reset').textContent = t.reset;
-        el('results-label').textContent = t.results;
-        el('source-label').textContent = t.sourceLabel;
-        el('source-title').textContent = t.sourceTitle;
-        el('source-body').textContent = t.sourceBody;
-        el('closing').textContent = t.closing;
         el('more').textContent = t.more;
-        el('empty').textContent = t.empty;
+        el('footnote').textContent = t.footnote;
         el('lang').setAttribute('aria-label', t.lang);
+
+        var stats = el('stats');
+        stats.textContent = '';
+        [[DATA.count, t.statProviders], [DATA.govs.length, t.statGovs], [DATA.areas.length, t.statAreas]].forEach(function (pair) {
+            var span = document.createElement('span');
+            span.className = 'stat';
+            var b = document.createElement('b');
+            b.textContent = pair[0];
+            span.appendChild(b);
+            span.appendChild(document.createTextNode(pair[1]));
+            stats.appendChild(span);
+        });
 
         el('lang').textContent = '';
         [['ar', 'العربية'], ['en', 'English']].forEach(function (pair) {
             var b = document.createElement('button');
             b.type = 'button';
-            b.className = 'btn ghost small';
             b.textContent = pair[1];
             b.setAttribute('aria-pressed', String(state.lang === pair[0]));
             b.addEventListener('click', function () {
                 if (state.lang === pair[0]) return;
                 state.lang = pair[0];
                 renderChrome();
-                fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, true);
-                el('gov').value = state.gov;
-                fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, true);
-                el('spec').value = state.spec;
-                fillSelect(el('type'), DATA.types, T[state.lang].allType, true);
-                el('type').value = state.type;
+                fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, T[state.lang].gov);
+                fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, T[state.lang].spec);
+                fillSelect(el('type'), DATA.types, T[state.lang].allType, T[state.lang].type);
                 fillAreaSelect();
+                markSelects();
                 render();
             });
             el('lang').appendChild(b);
@@ -506,23 +632,31 @@ h1 {
     function render() {
         var t = T[state.lang];
         var results = computeResults();
-        el('count').textContent = t.of(results.length, DATA.count);
-        el('empty').hidden = results.length !== 0;
+        el('count').innerHTML = t.results(results.length, DATA.count);
+
+        var empty = el('empty');
+        if (results.length === 0) {
+            empty.hidden = false;
+            empty.innerHTML = '';
+            var strong = document.createElement('strong');
+            strong.textContent = t.emptyTitle;
+            empty.appendChild(strong);
+            empty.appendChild(document.createTextNode(t.emptyBody));
+        } else {
+            empty.hidden = true;
+        }
+
+        var active = !!(state.q || state.gov || state.area || state.spec || state.type);
+        el('reset').setAttribute('data-show', active ? 'true' : 'false');
+        el('clear').setAttribute('data-show', state.q ? 'true' : 'false');
 
         var list = el('list');
         list.textContent = '';
-        var shown = results.slice(0, state.limit);
         var frag = document.createDocumentFragment();
-        shown.forEach(function (idx) { frag.appendChild(card(DATA.rows[idx])); });
+        results.slice(0, state.limit).forEach(function (idx) { frag.appendChild(card(DATA.rows[idx])); });
         list.appendChild(frag);
 
-        var wrap = el('more-wrap');
-        if (results.length > state.limit) {
-            wrap.hidden = false;
-            el('shown').textContent = t.shown(shown.length, results.length);
-        } else {
-            wrap.hidden = true;
-        }
+        el('more-row').hidden = results.length <= state.limit;
     }
 
     function resetAll() {
@@ -533,10 +667,8 @@ h1 {
         state.type = '';
         state.limit = PAGE;
         el('q').value = '';
-        el('gov').value = '';
-        el('spec').value = '';
-        el('type').value = '';
         fillAreaSelect();
+        markSelects();
         render();
     }
 
@@ -546,26 +678,37 @@ h1 {
             state.limit = PAGE;
             render();
         });
+        el('clear').addEventListener('click', function () {
+            state.q = '';
+            el('q').value = '';
+            state.limit = PAGE;
+            el('q').focus();
+            render();
+        });
         el('gov').addEventListener('change', function (event) {
             state.gov = event.target.value;
             state.area = '';
             state.limit = PAGE;
             fillAreaSelect();
+            markSelects();
             render();
         });
         el('area').addEventListener('change', function (event) {
             state.area = event.target.value;
             state.limit = PAGE;
+            markSelects();
             render();
         });
         el('spec').addEventListener('change', function (event) {
             state.spec = event.target.value;
             state.limit = PAGE;
+            markSelects();
             render();
         });
         el('type').addEventListener('change', function (event) {
             state.type = event.target.value;
             state.limit = PAGE;
+            markSelects();
             render();
         });
         el('reset').addEventListener('click', resetAll);
@@ -581,15 +724,14 @@ h1 {
             return DATA.rows[a][F.name].localeCompare(DATA.rows[b][F.name], 'ar');
         });
         renderChrome();
-        fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, true);
-        fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, true);
-        fillSelect(el('type'), DATA.types, T[state.lang].allType, true);
+        fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, T[state.lang].gov);
+        fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, T[state.lang].spec);
+        fillSelect(el('type'), DATA.types, T[state.lang].allType, T[state.lang].type);
         fillAreaSelect();
+        markSelects();
         bind();
         render();
     }
-
-    var DATA_VERSION = '20261216a';
 
     fetch('data.json?v=' + DATA_VERSION)
         .then(function (response) {
@@ -599,7 +741,7 @@ h1 {
         .then(start)
         .catch(function (error) {
             var p = document.createElement('p');
-            p.className = 'loading';
+            p.className = 'empty';
             p.textContent = T.ar.failed;
             el('list').appendChild(p);
             if (window.console) window.console.error(error);
