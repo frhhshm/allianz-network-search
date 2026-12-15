@@ -589,7 +589,9 @@ h1 {
         render();
     }
 
-    fetch('data.json')
+    var DATA_VERSION = '20261216a';
+
+    fetch('data.json?v=' + DATA_VERSION)
         .then(function (response) {
             if (!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();
