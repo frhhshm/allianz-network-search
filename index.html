@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شبكة أليانز الطبية — بحث</title>
+<meta name="description" content="بحث في شبكة أليانز الطبية: بالاسم أو التخصص أو المنطقة، مع فلترة بالمحافظة والتخصص ونوع مقدم الخدمة.">
+<style>
+:root {
+    --ink: #251f21;
+    --ink-2: #585254;
+    --hairline: #eae9ea;
+    --teal: #73a89a;
+    --sand: #f4efec;
+    --page: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "KMR Melange Grotesk", "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 24px;
+    -webkit-text-size-adjust: 100%;
+}
+
+.wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+@media (min-width: 768px) {
+    .wrap { padding: 36px; }
+}
+
+h1 {
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+
+@media (min-width: 768px) {
+    h1 { font-size: 36px; line-height: 44px; }
+}
+
+.head { border-bottom: 1px solid var(--hairline); padding-bottom: 24px; }
+
+.fact { margin: 8px 0 0; color: var(--teal); font-weight: 600; }
+
+.intro { margin: 16px 0 0; max-width: 62ch; }
+
+.label { margin: 0; font-size: 12px; line-height: 20px; color: var(--ink-2); }
+
+.lang { display: flex; gap: 8px; margin-top: 16px; }
+
+.controls { padding: 24px 0; border-bottom: 1px solid var(--hairline); }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.lbl { font-size: 12px; line-height: 20px; color: var(--ink-2); }
+
+#q, .sel {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    background: var(--page);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+}
+
+#q { margin-top: 8px; font-size: 16px; }
+
+#q:focus-visible, .sel:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 1px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+@media (min-width: 380px) {
+    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+    .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--page);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--hairline); }
+
+.btn.ghost[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--page); }
+
+.btn.small { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 400; }
+
+#reset { margin-top: 16px; }
+
+.results { padding: 24px 0 0; }
+
+.count { margin: 4px 0 0; font-size: 21px; line-height: 28px; font-weight: 600; }
+
+.empty { margin: 16px 0 0; color: var(--ink-2); }
+
+.list { margin-top: 8px; }
+
+.card { padding: 16px 0; border-top: 1px solid var(--hairline); }
+
+.card:first-child { border-top: 0; }
+
+.name { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
+
+.sub { margin: 0; color: var(--ink-2); }
+
+.addr { margin: 8px 0 0; }
+
+.place { margin: 2px 0 0; color: var(--ink-2); }
+
+.contact { margin: 8px 0 0; overflow-wrap: anywhere; }
+
+.tag { color: var(--ink-2); }
+
+.tag::after { content: ':'; }
+
+.contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; unicode-bidi: isolate; white-space: nowrap; }
+
+.plain { unicode-bidi: isolate; display: inline; }
+
+.missing { color: var(--ink-2); }
+
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+
+.shown { color: var(--ink-2); }
+
+.source { padding: 32px 0 0; }
+
+.callout {
+    margin-top: 8px;
+    padding: 16px;
+    background: var(--sand);
+    border-radius: 4px;
+}
+
+.callout-title { margin: 0 0 4px; font-weight: 600; }
+
+.callout p { margin: 0; }
+
+.callout p + p { margin-top: 4px; }
+
+.closing {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 20px;
+}
+
+.loading { margin: 24px 0; color: var(--ink-2); }
+
+</style>
+</head>
+<body>
+<main class="wrap">
+    <header class="head">
+        <h1 id="page-title">شبكة أليانز الطبية</h1>
+        <p class="fact" id="fact"></p>
+        <p class="intro" id="intro"></p>
+        <div class="lang" id="lang" role="group" aria-label="اللغة"></div>
+    </header>
+
+    <section class="controls" aria-labelledby="controls-title">
+        <p class="label" id="controls-title"></p>
+        <label class="field">
+            <span class="lbl" id="lbl-search"></span>
+            <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <div class="filters">
+            <label class="field">
+                <span class="lbl" id="lbl-gov"></span>
+                <select id="gov" class="sel"></select>
+            </label>
+            <label class="field">
+                <span class="lbl" id="lbl-area"></span>
+                <select id="area" class="sel"></select>
+            </label>
+            <label class="field">
+                <span class="lbl" id="lbl-spec"></span>
+                <select id="spec" class="sel"></select>
+            </label>
+            <label class="field">
+                <span class="lbl" id="lbl-type"></span>
+                <select id="type" class="sel"></select>
+            </label>
+        </div>
+        <button id="reset" class="btn ghost" type="button"></button>
+    </section>
+
+    <section class="results" aria-live="polite">
+        <p class="label" id="results-label"></p>
+        <p class="count" id="count"></p>
+        <p class="empty" id="empty" hidden></p>
+        <div id="list" class="list"></div>
+        <div class="more" id="more-wrap" hidden>
+            <button id="more" class="btn" type="button"></button>
+            <span class="shown" id="shown"></span>
+        </div>
+    </section>
+
+    <section class="source">
+        <p class="label" id="source-label"></p>
+        <div class="callout">
+            <p class="callout-title" id="source-title"></p>
+            <p id="source-body"></p>
+        </div>
+    </section>
+
+    <footer class="closing" id="closing"></footer>
+</main>
+<script>
+(function () {
+    'use strict';
+
+    var F = { name: 0, typeAr: 1, typeEn: 2, specAr: 3, specEn: 4, addrAr: 5, addrEn: 6, areaAr: 7, areaEn: 8, govAr: 9, govEn: 10, phone: 11, email: 12 };
+    var DIACRITICS = /[\u064b-\u0652\u0670\u0640\u06d6-\u06ed]/g;
+    var PAGE = 30;
+
+    function norm(value) {
+        return value
+            .toLowerCase()
+            .replace(DIACRITICS, '')
+            .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+            .replace(/\u0649/g, '\u064a')
+            .replace(/\u0629/g, '\u0647')
+            .replace(/\u0624/g, '\u0648')
+            .replace(/\u0626/g, '\u064a')
+            .replace(/[^\p{L}\p{N}]+/gu, ' ')
+            .trim();
+    }
+
+    var T = {
+        ar: {
+            title: 'شبكة أليانز الطبية',
+            fact: function (n) { return n + ' مقدم خدمة'; },
+            intro: 'كل مقدمي الخدمة اللي في ملف شبكة أليانز، في صفحة واحدة. دوّري بالاسم أو التخصص أو المنطقة أو العنوان، وفلتري بالمحافظة والتخصص ونوع مقدم الخدمة.',
+            controlsTitle: 'البحث والفلاتر',
+            search: 'دوّري بالاسم أو التخصص أو المنطقة أو العنوان',
+            placeholder: 'مثال: جلدية، المعادي، معمل، مستشفى',
+            gov: 'المحافظة',
+            area: 'المنطقة أو المدينة',
+            spec: 'التخصص',
+            type: 'نوع مقدم الخدمة',
+            allGov: 'كل المحافظات',
+            allArea: 'كل المناطق',
+            allSpec: 'كل التخصصات',
+            allType: 'كل الأنواع',
+            reset: 'مسح الفلاتر',
+            results: 'النتائج',
+            of: function (n, total) { return n === total ? n + ' مقدم خدمة' : n + ' من ' + total + ' مقدم خدمة'; },
+            empty: 'مفيش نتائج مطابقة. جرّبي كلمة أوسع، أو امسحي الفلاتر.',
+            more: 'اعرضي المزيد',
+            shown: function (a, b) { return 'بتشوفي ' + a + ' من ' + b; },
+            sourceLabel: 'المصدر',
+            sourceTitle: 'البيانات من ملف شبكة أليانز',
+            sourceBody: 'البيانات دي من ملف شبكة أليانز اللي عندك، ملف Network sheet - Salma.xlsx، زي ما هو من غير أي تعديل. الملف مش بيتحدّث لوحده، فاتأكدي من أليانز أو من الفرع نفسه قبل ما تعتمدي على رقم أو عنوان.',
+            closing: 'البيانات زي ما هي في الملف. اتقرت يوم 16 ديسمبر 2026.',
+            lang: 'اللغة',
+            phone: 'تليفون',
+            email: 'إيميل',
+            noEmail: 'مفيش إيميل في الملف',
+            failed: 'الملف مش اتحمّل. جرّبي تحديث الصفحة.'
+        },
+        en: {
+            title: 'Allianz Egypt medical network',
+            fact: function (n) { return n + ' providers'; },
+            intro: 'Every provider in your Allianz network sheet, in one page. Search by name, specialty, area or address, and filter by governorate, specialty and provider type.',
+            controlsTitle: 'Search and filters',
+            search: 'Search by name, specialty, area or address',
+            placeholder: 'For example: dermatology, Maadi, lab, hospital',
+            gov: 'Governorate',
+            area: 'Area or city',
+            spec: 'Specialty',
+            type: 'Provider type',
+            allGov: 'All governorates',
+            allArea: 'All areas',
+            allSpec: 'All specialties',
+            allType: 'All types',
+            reset: 'Clear filters',
+            results: 'Results',
+            of: function (n, total) { return n === total ? n + ' providers' : n + ' of ' + total + ' providers'; },
+            empty: 'No matches. Try a broader word, or clear the filters.',
+            more: 'Show more',
+            shown: function (a, b) { return 'Showing ' + a + ' of ' + b; },
+            sourceLabel: 'Source',
+            sourceTitle: 'The data comes from your Allianz network sheet',
+            sourceBody: 'This is the Allianz network sheet you sent, the file Network sheet - Salma.xlsx, exactly as it is, with nothing changed. The file does not update itself, so confirm with Allianz or with the provider before you rely on a number or an address.',
+            closing: 'The data is as it is in the sheet. Read on 16 December 2026.',
+            lang: 'Language',
+            phone: 'Phone',
+            email: 'Email',
+            noEmail: 'No email in the sheet',
+            failed: 'The data did not load. Try reloading the page.'
+        }
+    };
+
+    var state = { lang: 'ar', q: '', gov: '', area: '', spec: '', type: '', limit: PAGE };
+    var DATA = null;
+    var ORDER = [];
+    var BLOBS = null;
+
+    function el(id) { return document.getElementById(id); }
+
+    function label(facet) { return state.lang === 'ar' ? facet.ar : (facet.en || facet.ar); }
+
+    function option(value, text) {
+        var o = document.createElement('option');
+        o.value = value;
+        o.textContent = text;
+        return o;
+    }
+
+    function fillSelect(node, facets, allLabel, withCounts) {
+        node.textContent = '';
+        node.appendChild(option('', allLabel));
+        facets.forEach(function (facet) {
+            node.appendChild(option(facet.ar, label(facet) + (withCounts ? ' (' + facet.n + ')' : '')));
+        });
+    }
+
+    function fillAreaSelect() {
+        var node = el('area');
+        var list = DATA.areas.filter(function (a) { return !state.gov || a.gov === state.gov; });
+        fillSelect(node, list, T[state.lang].allArea, false);
+        node.value = state.area;
+    }
+
+    function contactLine(tagText, raw, kind, missingText) {
+        var p = document.createElement('p');
+        p.className = 'contact';
+        var tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = tagText;
+        p.appendChild(tag);
+        p.appendChild(document.createTextNode(' '));
+        if (!raw) {
+            var miss = document.createElement('span');
+            miss.className = 'missing';
+            miss.textContent = missingText;
+            p.appendChild(miss);
+            return p;
+        }
+        var plain = kind === 'phone' && !/[\u0600-\u06ffA-Za-z]/.test(raw);
+        var holder = p;
+        if (plain) {
+            holder = document.createElement('span');
+            holder.setAttribute('dir', 'ltr');
+            holder.className = 'plain';
+            p.appendChild(holder);
+        }
+        var pattern = kind === 'phone' ? /(\d{5,})/g : /([^\s;,/]+@[^\s;,/]+\.[^\s;,/]+)/g;
+        var parts = raw.split(pattern);
+        parts.forEach(function (part, i) {
+            if (i % 2 === 1) {
+                var a = document.createElement('a');
+                a.setAttribute('dir', 'ltr');
+                a.href = kind === 'phone' ? 'tel:' + part.replace(/\D/g, '') : 'mailto:' + part;
+                a.textContent = part;
+                holder.appendChild(a);
+            } else if (part) {
+                holder.appendChild(document.createTextNode(part));
+            }
+        });
+        return p;
+    }
+
+    function card(row) {
+        var t = T[state.lang];
+        var article = document.createElement('article');
+        article.className = 'card';
+
+        var name = document.createElement('h3');
+        name.className = 'name';
+        name.textContent = row[F.name];
+        article.appendChild(name);
+
+        var sub = document.createElement('p');
+        sub.className = 'sub';
+        sub.textContent = (state.lang === 'ar' ? row[F.specAr] : (row[F.specEn] || row[F.specAr])) + ' · ' + (state.lang === 'ar' ? row[F.typeAr] : (row[F.typeEn] || row[F.typeAr]));
+        article.appendChild(sub);
+
+        var addr = document.createElement('p');
+        addr.className = 'addr';
+        addr.textContent = state.lang === 'ar' ? row[F.addrAr] : (row[F.addrEn] || row[F.addrAr]);
+        article.appendChild(addr);
+
+        var place = document.createElement('p');
+        place.className = 'place';
+        place.textContent = (state.lang === 'ar' ? row[F.areaAr] : (row[F.areaEn] || row[F.areaAr])) + ' · ' + (state.lang === 'ar' ? row[F.govAr] : (row[F.govEn] || row[F.govAr]));
+        article.appendChild(place);
+
+        article.appendChild(contactLine(t.phone, row[F.phone], 'phone', ''));
+        article.appendChild(contactLine(t.email, row[F.email], 'email', t.noEmail));
+        return article;
+    }
+
+    function computeResults() {
+        var tokens = norm(state.q).split(' ').filter(Boolean);
+        if (tokens.length && !BLOBS) {
+            BLOBS = new Array(DATA.rows.length);
+            for (var i = 0; i < DATA.rows.length; i++) BLOBS[i] = norm(DATA.rows[i].join(' '));
+        }
+        var hits = [];
+        for (var k = 0; k < ORDER.length; k++) {
+            var idx = ORDER[k];
+            var r = DATA.rows[idx];
+            if (state.gov && r[F.govAr] !== state.gov) continue;
+            if (state.area && r[F.areaAr] !== state.area) continue;
+            if (state.spec && r[F.specAr] !== state.spec) continue;
+            if (state.type && r[F.typeAr] !== state.type) continue;
+            if (tokens.length) {
+                var blob = BLOBS[idx];
+                var ok = true;
+                for (var j = 0; j < tokens.length; j++) {
+                    if (blob.indexOf(tokens[j]) === -1) { ok = false; break; }
+                }
+                if (!ok) continue;
+            }
+            hits.push(idx);
+        }
+        return hits;
+    }
+
+    function renderChrome() {
+        var t = T[state.lang];
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = t.title + ' — ' + (state.lang === 'ar' ? 'بحث' : 'search');
+        el('page-title').textContent = t.title;
+        el('fact').textContent = t.fact(DATA.count);
+        el('intro').textContent = t.intro;
+        el('controls-title').textContent = t.controlsTitle;
+        el('lbl-search').textContent = t.search;
+        el('q').placeholder = t.placeholder;
+        el('lbl-gov').textContent = t.gov;
+        el('lbl-area').textContent = t.area;
+        el('lbl-spec').textContent = t.spec;
+        el('lbl-type').textContent = t.type;
+        el('reset').textContent = t.reset;
+        el('results-label').textContent = t.results;
+        el('source-label').textContent = t.sourceLabel;
+        el('source-title').textContent = t.sourceTitle;
+        el('source-body').textContent = t.sourceBody;
+        el('closing').textContent = t.closing;
+        el('more').textContent = t.more;
+        el('empty').textContent = t.empty;
+        el('lang').setAttribute('aria-label', t.lang);
+
+        el('lang').textContent = '';
+        [['ar', 'العربية'], ['en', 'English']].forEach(function (pair) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn ghost small';
+            b.textContent = pair[1];
+            b.setAttribute('aria-pressed', String(state.lang === pair[0]));
+            b.addEventListener('click', function () {
+                if (state.lang === pair[0]) return;
+                state.lang = pair[0];
+                renderChrome();
+                fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, true);
+                el('gov').value = state.gov;
+                fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, true);
+                el('spec').value = state.spec;
+                fillSelect(el('type'), DATA.types, T[state.lang].allType, true);
+                el('type').value = state.type;
+                fillAreaSelect();
+                render();
+            });
+            el('lang').appendChild(b);
+        });
+    }
+
+    function render() {
+        var t = T[state.lang];
+        var results = computeResults();
+        el('count').textContent = t.of(results.length, DATA.count);
+        el('empty').hidden = results.length !== 0;
+
+        var list = el('list');
+        list.textContent = '';
+        var shown = results.slice(0, state.limit);
+        var frag = document.createDocumentFragment();
+        shown.forEach(function (idx) { frag.appendChild(card(DATA.rows[idx])); });
+        list.appendChild(frag);
+
+        var wrap = el('more-wrap');
+        if (results.length > state.limit) {
+            wrap.hidden = false;
+            el('shown').textContent = t.shown(shown.length, results.length);
+        } else {
+            wrap.hidden = true;
+        }
+    }
+
+    function resetAll() {
+        state.q = '';
+        state.gov = '';
+        state.area = '';
+        state.spec = '';
+        state.type = '';
+        state.limit = PAGE;
+        el('q').value = '';
+        el('gov').value = '';
+        el('spec').value = '';
+        el('type').value = '';
+        fillAreaSelect();
+        render();
+    }
+
+    function bind() {
+        el('q').addEventListener('input', function (event) {
+            state.q = event.target.value;
+            state.limit = PAGE;
+            render();
+        });
+        el('gov').addEventListener('change', function (event) {
+            state.gov = event.target.value;
+            state.area = '';
+            state.limit = PAGE;
+            fillAreaSelect();
+            render();
+        });
+        el('area').addEventListener('change', function (event) {
+            state.area = event.target.value;
+            state.limit = PAGE;
+            render();
+        });
+        el('spec').addEventListener('change', function (event) {
+            state.spec = event.target.value;
+            state.limit = PAGE;
+            render();
+        });
+        el('type').addEventListener('change', function (event) {
+            state.type = event.target.value;
+            state.limit = PAGE;
+            render();
+        });
+        el('reset').addEventListener('click', resetAll);
+        el('more').addEventListener('click', function () {
+            state.limit += PAGE;
+            render();
+        });
+    }
+
+    function start(data) {
+        DATA = data;
+        ORDER = DATA.rows.map(function (_, i) { return i; }).sort(function (a, b) {
+            return DATA.rows[a][F.name].localeCompare(DATA.rows[b][F.name], 'ar');
+        });
+        renderChrome();
+        fillSelect(el('gov'), DATA.govs, T[state.lang].allGov, true);
+        fillSelect(el('spec'), DATA.specs, T[state.lang].allSpec, true);
+        fillSelect(el('type'), DATA.types, T[state.lang].allType, true);
+        fillAreaSelect();
+        bind();
+        render();
+    }
+
+    fetch('data.json')
+        .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
+        .then(start)
+        .catch(function (error) {
+            var p = document.createElement('p');
+            p.className = 'loading';
+            p.textContent = T.ar.failed;
+            el('list').appendChild(p);
+            if (window.console) window.console.error(error);
+        });
+})();
+
+</script>
+</body>
+</html>
