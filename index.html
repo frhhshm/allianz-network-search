@@ -284,6 +284,27 @@ h1 {
     text-underline-offset: 3px;
 }
 
+.phone-raw {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+}
+
+.phone-note {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    background: #fdf1e0;
+    color: #8a5a1f;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
 .more-row { display: flex; justify-content: center; margin-top: 24px; }
 
 .btn-more {
@@ -359,7 +380,7 @@ h1 {
     var F = { name: 0, typeAr: 1, typeEn: 2, specAr: 3, specEn: 4, addrAr: 5, addrEn: 6, areaAr: 7, areaEn: 8, govAr: 9, govEn: 10, phone: 11, email: 12 };
     var DIACRITICS = /[\u064b-\u0652\u0670\u0640\u06d6-\u06ed]/g;
     var PAGE = 30;
-    var DATA_VERSION = '20261216b';
+    var DATA_VERSION = '20261216c';
 
     var ICON_PHONE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>';
     var ICON_MAIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>';
@@ -404,6 +425,9 @@ h1 {
             lang: 'اللغة',
             clear: 'مسح البحث',
             noEmail: 'مفيش إيميل في الملف',
+            callTo: 'اتصال بـ',
+            phoneNote: 'رقم محتاج تأكيد',
+            phoneNoteTitle: 'الرقم ده مش مؤكد من الملف، فمفيش اتصال مباشر. راجعيه قبل ما تتصلّي.',
             failed: 'الملف مش اتحمّل. جرّبي تحديث الصفحة.'
         },
         en: {
@@ -431,6 +455,9 @@ h1 {
             lang: 'Language',
             clear: 'Clear search',
             noEmail: 'No email in the sheet',
+            callTo: 'Call',
+            phoneNote: 'Check this number',
+            phoneNoteTitle: 'This number could not be verified from the sheet, so there is no tap-to-call. Check it before calling.',
             failed: 'The data did not load. Try reloading the page.'
         }
     };
@@ -476,30 +503,87 @@ h1 {
         node.setAttribute('data-active', state.area ? 'true' : 'false');
     }
 
-    function extraPhone(raw, part) {
-        var a = document.createElement('a');
-        a.className = 'act-extra';
-        a.setAttribute('dir', 'ltr');
-        a.href = 'tel:' + part.replace(/\D/g, '');
-        a.textContent = part;
-        return a;
+    // ---- phone handling -------------------------------------------------
+    // The sheet stored some numbers as numbers, so their leading 0 was lost.
+    // We only build a tel: link for a number we can prove is valid; anything
+    // else stays as raw text with a "check this number" note.
+    var PHONE_AREA2 = { '13': 1, '40': 1, '45': 1, '46': 1, '47': 1, '48': 1, '50': 1, '55': 1, '57': 1, '62': 1, '64': 1, '65': 1, '66': 1, '68': 1, '69': 1, '82': 1, '84': 1, '86': 1, '88': 1, '92': 1, '93': 1, '95': 1, '96': 1, '97': 1 };
+
+    function isMobile(d) { return /^01[0125]\d{8}$/.test(d); }
+
+    function isLandline(d) {
+        if (/^02\d{8}$/.test(d)) return true;
+        if (/^03\d{7}$/.test(d)) return true;
+        if (d.length === 10 && d.charAt(0) === '0' && PHONE_AREA2[d.slice(1, 3)] === 1 && /^\d{7}$/.test(d.slice(3))) return true;
+        return false;
     }
 
-    function digitsLinks(raw, kind) {
-        var pattern = kind === 'phone' ? /(\d{5,})/g : /([^\s;,/]+@[^\s;,/]+\.[^\s;,/]+)/g;
-        return raw.split(pattern).map(function (part, i) {
-            if (i % 2 === 1) {
-                var a = document.createElement('a');
-                a.className = kind === 'phone' ? 'act act-call' : 'act';
-                a.setAttribute('dir', 'ltr');
-                a.href = kind === 'phone' ? 'tel:' + part.replace(/\D/g, '') : 'mailto:' + part;
-                a.innerHTML = kind === 'phone' ? ICON_PHONE : ICON_MAIL;
-                var span = document.createElement('span');
-                span.textContent = part;
-                a.appendChild(span);
-                return a;
+    function isShortCode(d) { return /^1\d{4}$/.test(d); }
+
+    function isIntlEg(d) {
+        if (d.slice(0, 2) !== '20') return false;
+        var rest = d.slice(2);
+        if (/^1[0125]\d{8}$/.test(rest)) return true;
+        return isLandline('0' + rest);
+    }
+
+    function phoneDial(digits, plus) {
+        if (plus) return isIntlEg(digits) ? '+' + digits : null;
+        if (digits.slice(0, 2) === '00' && digits.length >= 12 && isIntlEg(digits.slice(2))) return '+' + digits.slice(2);
+        if (isMobile(digits) || isLandline(digits) || isShortCode(digits)) return digits;
+        if (isMobile('0' + digits) || isLandline('0' + digits)) return '0' + digits;
+        if (isIntlEg(digits)) return '+' + digits;
+        return null;
+    }
+
+    function asciiDigits(text) {
+        return text
+            .replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x0660 + 48); })
+            .replace(/[\u06f0-\u06f9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x06f0 + 48); })
+            .replace(DIACRITICS, '');
+    }
+
+    // returns { raw, numbers: [dialable], flagged }
+    function parsePhone(raw) {
+        var text = asciiDigits(String(raw == null ? '' : raw));
+        var plus = /^\s*\+/.test(text);
+        var parts = text.split(/(\d+)/);
+        var groups = [];
+        var seps = [];
+        for (var k = 0; k < parts.length; k++) {
+            if (k % 2 === 1) { groups.push(parts[k]); seps.push(parts[k - 1]); }
+        }
+        var numbers = [];
+        var flagged = false;
+        var i = 0;
+        while (i < groups.length) {
+            var maxEnd = i;
+            while (maxEnd + 1 < groups.length && /^[\s\-\/.,]*$/.test(seps[maxEnd + 1])) maxEnd++;
+            var found = null;
+            for (var j = Math.min(maxEnd, i + 3); j >= i; j--) {
+                var joined = '';
+                for (var m = i; m <= j; m++) joined += groups[m];
+                var dial = phoneDial(joined, plus && i === 0);
+                if (dial) { found = { next: j + 1, dial: dial }; break; }
             }
-            return null;
+            if (found) { numbers.push(found.dial); i = found.next; }
+            else { if (groups[i].length >= 5) flagged = true; i++; }
+        }
+        return { raw: String(raw == null ? '' : raw), numbers: numbers, flagged: flagged || numbers.length === 0 };
+    }
+
+    function emailLinks(raw) {
+        return String(raw || '').split(/([^\s;,/]+@[^\s;,/]+\.[^\s;,/]+)/g).map(function (part, i) {
+            if (i % 2 !== 1) return null;
+            var a = document.createElement('a');
+            a.className = 'act';
+            a.setAttribute('dir', 'ltr');
+            a.href = 'mailto:' + part;
+            a.innerHTML = ICON_MAIL;
+            var span = document.createElement('span');
+            span.textContent = part;
+            a.appendChild(span);
+            return a;
         }).filter(Boolean);
     }
 
@@ -540,15 +624,42 @@ h1 {
 
         var actions = document.createElement('div');
         actions.className = 'card-actions';
-        var parts = row[F.phone].split(/(\d{5,})/g);
-        var numbers = [];
-        parts.forEach(function (part, i) { if (i % 2 === 1) numbers.push(part); });
-        if (numbers.length) {
-            actions.appendChild(digitsLinks(numbers[0], 'phone')[0]);
-            for (var n = 1; n < numbers.length; n++) actions.appendChild(extraPhone(row[F.phone], numbers[n]));
+        var t = T[state.lang];
+        var parsed = parsePhone(row[F.phone]);
+        var rawPhone = String(row[F.phone] == null ? '' : row[F.phone]).trim();
+        var clean = parsed.numbers.length === 1 && rawPhone.replace(/\s+/g, '') === parsed.numbers[0];
+        if (rawPhone && !clean) {
+            var rawLine = document.createElement('p');
+            rawLine.className = 'phone-raw';
+            rawLine.setAttribute('dir', 'ltr');
+            rawLine.textContent = rawPhone;
+            actions.appendChild(rawLine);
+        }
+        parsed.numbers.forEach(function (num, i) {
+            var a = document.createElement('a');
+            a.className = i === 0 ? 'act act-call' : 'act-extra';
+            a.setAttribute('dir', 'ltr');
+            a.href = 'tel:' + num;
+            a.setAttribute('aria-label', t.callTo + ' ' + num);
+            if (i === 0) {
+                a.innerHTML = ICON_PHONE;
+                var numText = document.createElement('span');
+                numText.textContent = num;
+                a.appendChild(numText);
+            } else {
+                a.textContent = num;
+            }
+            actions.appendChild(a);
+        });
+        if (parsed.flagged) {
+            var note = document.createElement('span');
+            note.className = 'phone-note';
+            note.textContent = t.phoneNote;
+            note.title = t.phoneNoteTitle;
+            actions.appendChild(note);
         }
         if (row[F.email]) {
-            digitsLinks(row[F.email], 'email').forEach(function (a) { actions.appendChild(a); });
+            emailLinks(row[F.email]).forEach(function (a) { actions.appendChild(a); });
         }
         article.appendChild(actions);
         return article;
